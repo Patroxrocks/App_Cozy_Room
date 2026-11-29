@@ -1,0 +1,50 @@
+package com.example.evaluacion_iot
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.evaluacion_iot.ui.theme.Evaluacion_IOTTheme
+import com.example.evaluacion_iot.vistas.CambiarClave
+import com.example.evaluacion_iot.vistas.RecuperarClave
+import com.example.evaluacion_iot.vistas.Home
+import com.example.evaluacion_iot.vistas.Login
+import com.example.evaluacion_iot.vistas.Registrar
+import com.example.evaluacion_iot.vistas.Rfid
+import com.example.evaluacion_iot.vistas.Seleccion
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            Evaluacion_IOTTheme {
+                val navController = rememberNavController()
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    Box(modifier = Modifier.padding(innerPadding)) {
+                        NavHost(
+                            navController = navController,
+                            startDestination = "login"
+                        ) {
+                            composable("login") { Login(navController) }
+                            composable("registrar") { Registrar(navController) }
+                            composable("recuperar") { RecuperarClave(navController) }
+                            composable("cambiar_clave") { CambiarClave(navController) }
+                            composable("seleccion") { Seleccion(navController) }
+                            composable("rfid") { Rfid(navController) }
+                            composable("home") { Home(navController) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

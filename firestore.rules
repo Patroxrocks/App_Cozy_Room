@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /habitaciones/{sala} {
+      allow read: if request.auth != null &&
+        exists(/databases/$(database)/documents/lectores/$(request.auth.uid));
+      allow update: if request.auth != null &&
+        request.auth.uid == resource.data.espUid &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['temperatura','humedad','movimiento']) &&
+        request.resource.data.temperatura is number &&
+        request.resource.data.humedad is number &&
+        request.resource.data.movimiento is bool;
+    }
+  }
+}
