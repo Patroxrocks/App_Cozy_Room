@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,10 +19,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
 
 import androidx.compose.runtime.DisposableEffect
 import com.google.firebase.database.DataSnapshot
@@ -42,7 +40,7 @@ private fun valor01(datos: DataSnapshot?, campo: String): Int? =
     }
 
 @Composable
-fun Home(navController: NavHostController) {
+fun Home(codigo: String?) {
     var sala by remember { mutableStateOf<DataSnapshot?>(null) }
     var control by remember { mutableStateOf<DataSnapshot?>(null) }
     var mensaje by remember { mutableStateOf("Cargando lecturas…") }
@@ -82,39 +80,47 @@ fun Home(navController: NavHostController) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
         Text("Habitación 1", style = MaterialTheme.typography.headlineMedium)
-        if (mensaje.isNotEmpty()) Text(mensaje)
-        Dato("Temperatura", (sala?.child("t")?.value as? Number)?.let { "$it °C" } ?: "Sin lectura")
-        Dato("Humedad", (sala?.child("h")?.value as? Number)?.let { "$it %" } ?: "Sin lectura")
-        Dato("Movimiento", when (valor01(sala, "mov")) {
-            1 -> "Presencia detectada"
-            0 -> "Sin presencia"
-            else -> "Sin lectura"
-        })
-        Dato("Motor", when (valor01(sala, "motor")) {
-            1 -> "Encendido"
-            0 -> "Apagado"
-            else -> "Sin lectura"
-        })
+        if (codigo != null) {
+            Text("Acceso $codigo", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (mensaje.isNotEmpty()) Aviso(mensaje, esError = mensaje.startsWith("Error"))
         Spacer(Modifier.height(16.dp))
-        Text("Control", fontWeight = FontWeight.Bold)
-        Interruptor("Automático", automatico) { activar ->
-            val cambios = mutableMapOf<String, Any>("auto" to if (activar) 1 else 0)
-            if (!activar) {
-                cambios["luz"] = valor01(sala, "luz") ?: 0
-                cambios["motor"] = valor01(sala, "motor") ?: 0
+        Tarjeta {
+            TituloSeccion("Lecturas")
+            Dato("Temperatura", (sala?.child("t")?.value as? Number)?.let { "$it °C" } ?: "Sin lectura")
+            Dato("Humedad", (sala?.child("h")?.value as? Number)?.let { "$it %" } ?: "Sin lectura")
+            Dato("Movimiento", when (valor01(sala, "mov")) {
+                1 -> "Presencia detectada"
+                0 -> "Sin presencia"
+                else -> "Sin lectura"
+            })
+            Dato("Motor", when (valor01(sala, "motor")) {
+                1 -> "Encendido"
+                0 -> "Apagado"
+                else -> "Sin lectura"
+            })
+        }
+        Spacer(Modifier.height(16.dp))
+        Tarjeta {
+            TituloSeccion("Control")
+            Interruptor("Automático", automatico) { activar ->
+                val cambios = mutableMapOf<String, Any>("auto" to if (activar) 1 else 0)
+                if (!activar) {
+                    cambios["luz"] = valor01(sala, "luz") ?: 0
+                    cambios["motor"] = valor01(sala, "motor") ?: 0
+                }
+                db.getReference("proyecto/control").updateChildren(cambios)
             }
-            db.getReference("proyecto/control").updateChildren(cambios)
+            Interruptor("Luz", luzOn, habilitado = !automatico) {
+                db.getReference("proyecto/control/luz").setValue(if (it) 1 else 0)
+            }
+            Interruptor("Motor", motorOn, habilitado = !automatico) {
+                db.getReference("proyecto/control/motor").setValue(if (it) 1 else 0)
+            }
+            if (automatico) {
+                Text("En automático, la luz depende del sensor de movimiento y el motor de la temperatura.")
+            }
         }
-        Interruptor("Luz", luzOn, habilitado = !automatico) {
-            db.getReference("proyecto/control/luz").setValue(if (it) 1 else 0)
-        }
-        Interruptor("Motor", motorOn, habilitado = !automatico) {
-            db.getReference("proyecto/control/motor").setValue(if (it) 1 else 0)
-        }
-        if (automatico) {
-            Text("En automático, la luz depende del sensor de movimiento y el motor de la temperatura.")
-        }
-        TextButton(onClick = { navController.popBackStack() }) { Text("Volver") }
     }
 }
 
@@ -123,29 +129,11 @@ fun Dato(nombre: String, valor: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
             .padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(nombre)
-        Text(valor, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-fun Interruptor(
-    nombre: String,
-    encendido: Boolean,
-    habilitado: Boolean = true,
-    alCambiar: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(nombre)
-        Switch(checked = encendido, onCheckedChange = alCambiar, enabled = habilitado)
+        Text(nombre, Modifier.weight(1f))
+        Text(valor, Modifier.weight(1f), fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
     }
 }

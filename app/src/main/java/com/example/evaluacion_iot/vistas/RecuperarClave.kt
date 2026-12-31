@@ -50,10 +50,11 @@ fun RecuperarClave(navController: NavHostController = rememberNavController()) {
                 modifier = Modifier.fillMaxWidth()
             )
             if (mensaje.isNotEmpty()) {
-                Text(mensaje)
+                Aviso(mensaje, esError = !enviado)
             }
             Spacer(modifier = Modifier.height(16.dp))
             Button(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 enabled = correo.isNotBlank() && !cargando && !enviado,
                 onClick = {
                     cargando = true

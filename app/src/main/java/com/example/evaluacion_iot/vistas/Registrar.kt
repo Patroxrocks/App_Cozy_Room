@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
@@ -95,12 +96,13 @@ fun Registrar(navController: NavHostController = rememberNavController()) {
             )
 
             if (error != "") {
-                Text(error)
+                Aviso(error)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Button(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 enabled = !cargando,
                 onClick = {
                     if (correo.isBlank() || clave.isBlank() || clave2.isBlank()) {

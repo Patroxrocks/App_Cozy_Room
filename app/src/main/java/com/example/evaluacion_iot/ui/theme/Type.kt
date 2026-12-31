@@ -15,20 +15,24 @@ val Typography = Typography(
         lineHeight = 24.sp,
         letterSpacing = 0.5.sp
     )
-    /* Other default text styles to override
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    )
-    */
+)
+
+private fun TextStyle.negrita() = copy(fontWeight = FontWeight.Bold)
+
+val TypographyNegrita = Typography(
+    displayLarge = Typography.displayLarge.negrita(),
+    displayMedium = Typography.displayMedium.negrita(),
+    displaySmall = Typography.displaySmall.negrita(),
+    headlineLarge = Typography.headlineLarge.negrita(),
+    headlineMedium = Typography.headlineMedium.negrita(),
+    headlineSmall = Typography.headlineSmall.negrita(),
+    titleLarge = Typography.titleLarge.negrita(),
+    titleMedium = Typography.titleMedium.negrita(),
+    titleSmall = Typography.titleSmall.negrita(),
+    bodyLarge = Typography.bodyLarge.negrita(),
+    bodyMedium = Typography.bodyMedium.negrita(),
+    bodySmall = Typography.bodySmall.negrita(),
+    labelLarge = Typography.labelLarge.negrita(),
+    labelMedium = Typography.labelMedium.negrita(),
+    labelSmall = Typography.labelSmall.negrita()
 )
